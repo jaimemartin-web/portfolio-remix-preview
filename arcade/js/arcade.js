@@ -9,10 +9,13 @@ const readout = cabinet.querySelector(".readout strong");
 const hint = cabinet.querySelector("#aim-instructions");
 const status = cabinet.querySelector("#machine-status");
 const fullscreen = cabinet.querySelector(".fullscreen");
+const profileDialog = document.querySelector(".profile-dialog");
+const profileShortcut = cabinet.querySelector(".profile-shortcut");
+const profilePrize = chamber.querySelector(".prize.profile");
 const motion = matchMedia("(prefers-reduced-motion: reduce)");
 const touch = matchMedia("(pointer: coarse)");
-const room = { left: .08, right: .92, back: .42, front: .88 };
-let position = { x: .50, y: .50 };
+const room = { left: .08, right: .92, back: .35, front: .88 };
+let position = { x: .50, y: .54 };
 let target = null;
 let cycle;
 let pointer = null;
@@ -27,19 +30,19 @@ function renderAim(announce = false) {
   const x = bounds.left + bounds.width * position.x;
   const y = bounds.top + bounds.height * position.y;
   const previous = target;
-  target = prizes.find(prize => {
-    const card = prize.getBoundingClientRect();
+  target = prizes.findLast(prize => {
+    const card = prize.querySelector(".cube-front").getBoundingClientRect();
     return x >= card.left - 4 && x <= card.right + 4 && y >= card.top - 5 && y <= card.bottom + 5;
   }) ?? null;
 
   cabinet.style.setProperty("--claw-x", position.x * 100 + "%");
   cabinet.style.setProperty("--aim-y", position.y * 100 + "%");
-  cabinet.style.setProperty("--gantry-y", 12 + (position.y - room.back) * 15 + "%");
+  cabinet.style.setProperty("--depth-offset", (position.y - room.back) * bounds.height * .16 + "px");
   cabinet.toggleAttribute("data-target", Boolean(target));
   prizes.forEach(prize => prize.toggleAttribute("data-selected", prize === target));
-  readout.textContent = target?.dataset.title ?? "Find a cartridge";
+  readout.textContent = target?.dataset.title ?? "Find a cube";
   if (announce && previous !== target) {
-    status.textContent = target ? "Aiming at " + target.dataset.title : "No cartridge in reach";
+    status.textContent = target ? "Aiming at " + target.dataset.title : "No cube in reach";
   }
 }
 
@@ -50,7 +53,7 @@ function setAim(x, y, announce = false) {
 }
 
 function aimAt(prize) {
-  const card = prize.getBoundingClientRect();
+  const card = prize.querySelector(".cube-front").getBoundingClientRect();
   const bounds = chamber.getBoundingClientRect();
   setAim((card.left + card.width / 2 - bounds.left) / bounds.width,
     (card.top + card.height / 2 - bounds.top) / bounds.height, true);
@@ -74,12 +77,45 @@ function reset() {
   prizes.forEach(prize => {
     prize.removeAttribute("data-lifted");
     prize.style.removeProperty("--lift");
-    prize.querySelector("img").style.removeProperty("view-transition-name");
+    prize.querySelector(".cube-front").style.removeProperty("view-transition-name");
   });
   controls.querySelectorAll("button").forEach(button => { button.disabled = false; });
   status.textContent = "";
 }
 
+function openProfile(trigger) {
+  if (!profileDialog.showModal) {
+    location.hash = "about";
+    return;
+  }
+  reset();
+  renderAim();
+  profileDialog.showModal();
+  profileDialog.addEventListener("close", () => {
+    if (location.hash === "#about") history.replaceState(null, "", "#machine");
+    trigger.focus({preventScroll:true});
+  }, {once:true});
+}
+
+function openPrize(prize) {
+  if (prize === profilePrize) {
+    openProfile(prize);
+    return;
+  }
+  if (!motion.matches) prize.querySelector(".cube-front").style.viewTransitionName = "captured-project";
+  location.assign(prize.href);
+}
+
+profileShortcut.addEventListener("click", event => {
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  openProfile(profileShortcut);
+});
+profileDialog.querySelector(".profile-close").addEventListener("click", event => {
+  if (!profileDialog.open) return;
+  event.preventDefault();
+  profileDialog.close();
+});
 function wait(milliseconds, token) {
   return new Promise(resolve => setTimeout(() => resolve(cycle === token), milliseconds));
 }
@@ -88,7 +124,7 @@ async function grab() {
   if (cycle) return;
   const prize = target;
   if (motion.matches && prize) {
-    location.assign(prize.href);
+    openPrize(prize);
     return;
   }
 
@@ -100,7 +136,7 @@ async function grab() {
     if (!(await wait(150, token))) return;
     const bounds = chamber.getBoundingClientRect();
     const grip = prize
-      ? prize.getBoundingClientRect().top + prize.offsetHeight * .20
+      ? prize.querySelector(".cube-front").getBoundingClientRect().top + prize.offsetHeight * .18
       : bounds.top + bounds.height * position.y;
     const drop = Math.max(8, grip - jaw.getBoundingClientRect().bottom);
     cabinet.dataset.phase = "lower";
@@ -121,13 +157,12 @@ async function grab() {
   }
 
   if (prize) {
-    prize.querySelector("img").style.viewTransitionName = "captured-project";
-    location.assign(prize.href);
+    openPrize(prize);
     return;
   }
   reset();
   readout.textContent = "Missed! Try again";
-  status.textContent = "The claw came back empty. Move over a cartridge and grab again.";
+  status.textContent = "The claw came back empty. Move over a cube and grab again.";
 }
 
 chamber.addEventListener("pointermove", event => {
@@ -192,6 +227,7 @@ cabinet.addEventListener("keydown", event => {
   }
 });
 document.addEventListener("keydown", event => {
+  if (profileDialog.open) return;
   if (event.target === document.body && cabinet.getBoundingClientRect().top >= -2) {
     const direction = keys[event.key];
     if (direction || event.code === "Space") {
@@ -223,10 +259,9 @@ window.addEventListener("pageshow", () => {
   reset();
   const remembered = new URL(location.href).searchParams.get("aim") || location.hash.slice(1);
   const prize = prizes.find(entry => entry.id === remembered);
-  if (prize) {
-    aimAt(prize);
-    if (location.hash === "#" + prize.id) cabinet.scrollIntoView({behavior:"instant"});
-  } else renderAim();
+  if (prize) aimAt(prize);
+  else renderAim();
+  if (location.hash === "#about" && !profileDialog.open && profileDialog.showModal) openProfile(profileShortcut);
 });
 
 if (document.fullscreenEnabled) {
@@ -246,6 +281,39 @@ if (document.fullscreenEnabled) {
   });
 }
 
+const ballTones = ["#65827b", "#72837d", "#56736a", "#7c898e", "#68766c", "#809090"];
+let ballSeed = 139;
+function variation() {
+  ballSeed = (ballSeed * 16807) % 2147483647;
+  return ballSeed / 2147483647;
+}
+function layBalls(layer, rows) {
+  const batch = document.createDocumentFragment();
+  rows.forEach(({count, bottom, diameter}, rowIndex) => {
+    for (let index = 0; index < count; index++) {
+      const ball = document.createElement("i");
+      const offset = (index + variation() * .85) / (count - 1);
+      ball.className = "ball";
+      ball.dataset.row = rowIndex;
+      ball.style.setProperty("--ball-x", (offset * 104 - 2) + "%");
+      ball.style.setProperty("--ball-y", (bottom + variation() * 4.5) + "%");
+      const size = diameter * (.7 + variation() * .52);
+      ball.style.setProperty("--ball-size", size + "cqw");
+      ball.style.setProperty("--ball-tone", ballTones[Math.floor(variation() * ballTones.length)]);
+      batch.append(ball);
+    }
+  });
+  layer.append(batch);
+}
+layBalls(chamber.querySelector(".ball-bed"), [
+  {count:23, bottom:23, diameter:4.5},
+  {count:22, bottom:17, diameter:5.1},
+  {count:19, bottom:11, diameter:6.2},
+]);
+layBalls(chamber.querySelector(".foreground-balls"), [
+  {count:17, bottom:4, diameter:7.8},
+  {count:14, bottom:-2, diameter:9},
+]);
 controls.hidden = false;
 cabinet.setAttribute("data-ready", "");
 chamber.tabIndex = 0;

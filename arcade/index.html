@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#1a2921">
   <meta name="description" content="Jaime Martin’s interactive UX/UI portfolio. Pick up a project in the arcade.">
   <meta property="og:title" content="Project Arcade — Jaime Martin">
-  <meta property="og:description" content="Three UX/UI projects in one playable claw machine.">
+  <meta property="og:description" content="Explore projects and the designer profile inside a playable claw machine.">
   <meta property="og:url" content="https://jaimemartin-web.github.io/portfolio-remix-preview/arcade/">
   <title>Project Arcade — Jaime Martin</title>
   <link href="media/favicon.svg" rel="icon" type="image/svg+xml">
@@ -20,39 +20,45 @@
       <header class="topbar">
         <a class="brand" href="./"><span class="brand-mark" aria-hidden="true">JM</span>Jaime Martin</a>
         <h1 id="arcade-title">Project Arcade</h1>
-        <nav aria-label="Main navigation"><a href="#projects">Projects</a><a href="#about">About</a><button class="fullscreen" type="button" aria-label="Enter fullscreen" title="Enter fullscreen" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg></button></nav>
+        <nav aria-label="Main navigation"><a href="#about" class="profile-shortcut">About</a><button class="fullscreen" type="button" aria-label="Enter fullscreen" title="Enter fullscreen" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg></button></nav>
       </header>
       <div class="chamber" aria-describedby="aim-instructions">
           <div class="scenery" aria-hidden="true">
             <div class="left-wall"></div><div class="right-wall"></div><div class="floor"></div>
-            <div class="back-grid"></div><div class="light"></div><div class="ceiling-rails"></div>
+            <div class="back-grid"></div><div class="light"></div>
           </div>
-          <div class="gantry" aria-hidden="true"></div>
           <div class="aim-marker" aria-hidden="true"></div>
           <div class="claw" aria-hidden="true">
             <div class="wire"><div class="gripper"><div class="motor"></div><div class="jaw left"></div><div class="jaw right"></div><div class="jaw rear"></div></div></div>
           </div>
+          <div class="ball-bed" aria-hidden="true"></div>
           <div class="prizes">
             <a class="prize cargo" id="cargo" href="project__e-cargo.html" data-title="E-Cargo" aria-label="Open E-Cargo case study">
-              <span class="cartridge"><span class="cartridge-top"></span><span class="cartridge-side"></span>
-                <span class="cartridge-face"><span class="cartridge-label"><b>01</b><i></i></span><img src="media/record-cover-e-cargo.webp" width="700" height="525" alt=""><strong>E-Cargo</strong></span>
+              <span class="cube"><span class="cube-top" aria-hidden="true"></span><span class="cube-left" aria-hidden="true"></span><span class="cube-right" aria-hidden="true"></span>
+                <span class="cube-front"><img class="cube-logo" src="media/e-cargo-logo.png" width="142" height="37" alt="E-Cargo"></span>
               </span>
             </a>
             <a class="prize backoffice" id="backoffice" href="project__backoffice.html" data-title="Backoffice 4.0" aria-label="Open Backoffice 4.0 case study">
-              <span class="cartridge"><span class="cartridge-top"></span><span class="cartridge-side"></span>
-                <span class="cartridge-face"><span class="cartridge-label"><b>02</b><i></i></span><img src="media/record-cover-backoffice.webp" width="700" height="525" alt=""><strong>Backoffice 4.0</strong></span>
+              <span class="cube"><span class="cube-top" aria-hidden="true"></span><span class="cube-left" aria-hidden="true"></span><span class="cube-right" aria-hidden="true"></span>
+                <span class="cube-front"><strong>Backoffice<br>4.0</strong></span>
               </span>
             </a>
             <a class="prize uninorte" id="uninorte" href="project__uninorte-pages.html" data-title="Uninorte Programs" aria-label="Open Uninorte Programs case study">
-              <span class="cartridge"><span class="cartridge-top"></span><span class="cartridge-side"></span>
-                <span class="cartridge-face"><span class="cartridge-label"><b>03</b><i></i></span><img src="media/record-cover-uninorte.webp" width="700" height="525" alt=""><strong>Uninorte Programs</strong></span>
+              <span class="cube"><span class="cube-top" aria-hidden="true"></span><span class="cube-left" aria-hidden="true"></span><span class="cube-right" aria-hidden="true"></span>
+                <span class="cube-front"><strong>Uninorte<br>Programs</strong></span>
+              </span>
+            </a>
+            <a class="prize profile" id="profile" href="#about" data-title="About me" aria-label="Open About me">
+              <span class="cube"><span class="cube-top" aria-hidden="true"></span><span class="cube-left" aria-hidden="true"></span><span class="cube-right" aria-hidden="true"></span>
+                <span class="cube-front"><strong>About<br>me</strong></span>
               </span>
             </a>
           </div>
+          <div class="foreground-balls" aria-hidden="true"></div>
           <div class="glass" aria-hidden="true"></div>
         </div>
         <div class="control-deck" hidden>
-          <div class="readout"><small id="aim-instructions">Move or drag to aim · Space to grab</small><strong>Find a cartridge</strong></div>
+          <div class="readout"><small id="aim-instructions">Move or drag to aim · Space to grab</small><strong>Find a cube</strong></div>
           <div class="arrows" role="group" aria-label="Move the claw">
             <button type="button" data-axis="x" data-step="-1" aria-label="Move left">←</button>
             <button type="button" data-axis="y" data-step="-1" aria-label="Move back">↑</button>
@@ -63,14 +69,12 @@
         </div>
         <p class="sr-only" role="status" id="machine-status"></p>
     </section>
-    <section class="project-directory frame" id="projects" aria-labelledby="projects-title"><div><h2 id="projects-title">Selected work</h2><p>UX/UI design and frontend, by Jaime Martin.</p></div><nav class="project-index" aria-label="Projects">
-          <a data-aim="0" href="project__e-cargo.html"><span>01</span><strong>E-Cargo</strong><span aria-hidden="true">↗</span></a>
-          <a data-aim="1" href="project__backoffice.html"><span>02</span><strong>Backoffice 4.0</strong><span aria-hidden="true">↗</span></a>
-          <a data-aim="2" href="project__uninorte-pages.html"><span>03</span><strong>Uninorte Programs</strong><span aria-hidden="true">↗</span></a>
-        </nav></section>
-    <section class="about frame" id="about" aria-labelledby="about-title">
+    <dialog class="profile-dialog" id="about" aria-labelledby="about-title">
+      <div class="profile-content">
+      <a class="profile-close" href="#machine" autofocus>Back to the machine <span aria-hidden="true">×</span></a>
       <div class="about-intro">
-        <h2 id="about-title">About me</h2>
+        <h2 id="about-title">Jaime Martin</h2>
+        <p class="profile-role">UX/UI designer with frontend skills</p>
         <p>I’m curious by nature. That curiosity led me to UX/UI design and frontend development, where I can connect ideas, users and technology to build products that work for people.</p>
         <p>My approach: functionality before ego.</p>
       </div>
@@ -96,16 +100,16 @@
           <p>Product thinking, interaction design, design systems, frontend development, responsive design, information architecture, usability and accessibility.</p>
         </details>
       </div>
-    </section>
-
-    <footer class="contact frame" id="contact">
-      <h2>Let’s get in touch.</h2>
-      <div class="contact-links">
-        <a class="button" href="mailto:eljaimemm@gmail.com">Email me <svg><use href="#external"/></svg></a>
-        <a href="https://www.linkedin.com/in/jmartinmunoz/">LinkedIn <svg><use href="#external"/></svg></a>
-        <a href="https://github.com/jaimemartin-web">GitHub <svg><use href="#external"/></svg></a>
+      <footer class="profile-contact" aria-label="Contact">
+        <h3>Let’s get in touch</h3>
+        <div class="contact-links">
+          <a href="mailto:eljaimemm@gmail.com">Email ↗</a>
+          <a href="https://www.linkedin.com/in/jmartinmunoz/">LinkedIn ↗</a>
+          <a href="https://github.com/jaimemartin-web">GitHub ↗</a>
+        </div>
+      </footer>
       </div>
-    </footer>
+    </dialog>
   </main>
 </body>
 </html>
