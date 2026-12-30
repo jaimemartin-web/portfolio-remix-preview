@@ -152,6 +152,19 @@ a:focus-visible,button:focus-visible{outline:3px solid #106c54;outline-offset:4p
 }
 .cube-front strong{font:800 clamp(.85rem,2.5cqw,2.05rem)/.97 Bricolage,Georgia,serif;letter-spacing:-.04em}
 .cube-logo{display:block;width:96%;height:auto;border-radius:6px;padding:5%;background:#fffdfa}
+.cube-front:has(.cube-logo + strong){align-content:center;gap:11%}
+.cube-front .cube-logo + strong{font-size:clamp(.65rem,1.7cqw,1.2rem);line-height:1.05}
+.cabinet-canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;visibility:hidden}
+.cabinet[data-rendered] .cabinet-canvas{visibility:visible}
+.cabinet[data-rendered] :is(.scenery,.ball-bed,.foreground-balls,.claw,.cube),
+.cabinet[data-rendered] .prize::before{visibility:hidden}
+.cabinet[data-rendered] .prize{
+  left:var(--hit-left,50%);top:var(--hit-top,65%);width:var(--hit-width,44px);height:var(--hit-height,44px);
+  bottom:auto!important;transform:none;aspect-ratio:auto;
+}
+.cabinet[data-rendered] .glass{opacity:.53}
+.cabinet[data-rendered] .aim-marker{border-color:#d8f0d398;box-shadow:none}
+.cabinet[data-rendered][data-target] .aim-marker{opacity:.38}
 .prize[data-selected] .cube-front,.prize:focus-visible .cube-front{
   box-shadow:inset 0 0 0 2px #fffada91,0 0 0 2px #e8f4c5ad,0 0 20px #d7f2bc5e;
 }
@@ -240,6 +253,7 @@ a:focus-visible,button:focus-visible{outline:3px solid #106c54;outline-offset:4p
   .prize.uninorte{--x:29%;bottom:20%}
   .prize.profile{--x:73%;bottom:20%}
   .cube-front strong{font-size:clamp(.79rem,4.25cqw,1.42rem)}
+  .cube-front .cube-logo + strong{font-size:clamp(.57rem,2.9cqw,.9rem)}
   .control-deck{grid-template-columns:1fr auto;gap:7px 10px;padding-top:18px}
   .readout{grid-column:1/-1}
   .readout small{font-size:.59rem;letter-spacing:.065em}
@@ -262,8 +276,4 @@ a:focus-visible,button:focus-visible{outline:3px solid #106c54;outline-offset:4p
 @media(prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   *,*::before,*::after{transition-duration:.001ms!important;animation-duration:.001ms!important}
-}
-@view-transition { navigation: auto; }
-@media(prefers-reduced-motion:reduce){
-  ::view-transition-group(*){animation-duration:.001ms!important}
 }

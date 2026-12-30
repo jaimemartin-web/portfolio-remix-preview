@@ -20,6 +20,7 @@ let target = null;
 let cycle;
 let pointer = null;
 let frame = 0;
+let simulation;
 
 function clamp(value, min, max) {
   return Math.min(max, Math.max(min, value));
@@ -31,7 +32,7 @@ function renderAim(announce = false) {
   const y = bounds.top + bounds.height * position.y;
   const previous = target;
   target = prizes.findLast(prize => {
-    const card = prize.querySelector(".cube-front").getBoundingClientRect();
+    const card = (simulation ? prize : prize.querySelector(".cube-front")).getBoundingClientRect();
     return x >= card.left - 4 && x <= card.right + 4 && y >= card.top - 5 && y <= card.bottom + 5;
   }) ?? null;
 
@@ -40,6 +41,7 @@ function renderAim(announce = false) {
   cabinet.style.setProperty("--depth-offset", (position.y - room.back) * bounds.height * .16 + "px");
   cabinet.toggleAttribute("data-target", Boolean(target));
   prizes.forEach(prize => prize.toggleAttribute("data-selected", prize === target));
+  simulation?.aim(position, target?.id);
   readout.textContent = target?.dataset.title ?? "Find a cube";
   if (announce && previous !== target) {
     status.textContent = target ? "Aiming at " + target.dataset.title : "No cube in reach";
@@ -53,7 +55,7 @@ function setAim(x, y, announce = false) {
 }
 
 function aimAt(prize) {
-  const card = prize.querySelector(".cube-front").getBoundingClientRect();
+  const card = (simulation ? prize : prize.querySelector(".cube-front")).getBoundingClientRect();
   const bounds = chamber.getBoundingClientRect();
   setAim((card.left + card.width / 2 - bounds.left) / bounds.width,
     (card.top + card.height / 2 - bounds.top) / bounds.height, true);
@@ -71,13 +73,13 @@ function move(axis, step) {
 }
 
 function reset() {
+  simulation?.cancel();
   cycle = undefined;
   delete cabinet.dataset.phase;
   cabinet.style.removeProperty("--wire-length");
   prizes.forEach(prize => {
     prize.removeAttribute("data-lifted");
     prize.style.removeProperty("--lift");
-    prize.querySelector(".cube-front").style.removeProperty("view-transition-name");
   });
   controls.querySelectorAll("button").forEach(button => { button.disabled = false; });
   status.textContent = "";
@@ -102,7 +104,6 @@ function openPrize(prize) {
     openProfile(prize);
     return;
   }
-  if (!motion.matches) prize.querySelector(".cube-front").style.viewTransitionName = "captured-project";
   location.assign(prize.href);
 }
 
@@ -125,6 +126,23 @@ async function grab() {
   const prize = target;
   if (motion.matches && prize) {
     openPrize(prize);
+    return;
+  }
+
+  if (simulation && !motion.matches) {
+    const token = Symbol();
+    cycle = token;
+    controls.querySelectorAll("button").forEach(button => { button.disabled = true; });
+    readout.textContent = prize ? "Grabbing " + prize.dataset.title : "Claw descending";
+    const caught = await simulation.pick(prize?.id, phase => { cabinet.dataset.phase = phase; });
+    if (cycle !== token) return;
+    if (caught && prize) {
+      openPrize(prize);
+      return;
+    }
+    reset();
+    readout.textContent = "Missed! Try again";
+    status.textContent = "The claw came back empty. Move over a cube and grab again.";
     return;
   }
 
@@ -321,8 +339,21 @@ chamber.setAttribute("role", "group");
 chamber.setAttribute("aria-label", "Claw aiming area");
 renderAim();
 
-for (const pageEvent of ["pageswap", "pagereveal"]) {
-  window.addEventListener(pageEvent, event => {
-    event.viewTransition?.ready.catch(() => {});
-  });
+if (!motion.matches) {
+  import("./cabinet-3d.mjs?v=physics").then(({createCabinet}) => createCabinet(chamber, prizes, {
+    lost() {
+      simulation = undefined;
+      cabinet.removeAttribute("data-rendered");
+      reset();
+      renderAim();
+    },
+  })).then(scene => {
+    simulation = scene;
+    cabinet.setAttribute("data-rendered", "");
+    const remembered = new URL(location.href).searchParams.get("aim") || location.hash.slice(1);
+    const prize = prizes.find(entry => entry.id === remembered);
+    if (prize) aimAt(prize);
+    else renderAim();
+  }).catch(() => { /* The CSS cabinet remains fully playable. */ });
 }
+
